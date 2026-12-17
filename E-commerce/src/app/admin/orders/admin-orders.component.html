@@ -1,0 +1,111 @@
+<main class="admin-orders-page">
+  <header class="admin-orders-heading">
+    <div>
+      <p class="admin-orders-eyebrow">BuyPro administration</p>
+      <h1>Order management</h1>
+      <p>Review customer orders, payment details, and delivery progress.</p>
+    </div>
+    <a routerLink="/products"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to shop</a>
+  </header>
+
+  @if (!isLoading && !errorMessage && orders.length > 0) {
+    <div class="admin-order-search">
+      <label for="order-search">Search orders</label>
+      <input id="order-search" type="search" [formControl]="searchControl"
+        placeholder="Order ID, customer name, email or phone">
+      <span>{{ filteredOrders.length }} {{ filteredOrders.length === 1 ? 'order' : 'orders' }}</span>
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="admin-orders-message error" role="alert">
+      <span>{{ errorMessage }}</span>
+      <button type="button" (click)="loadOrders()">Try again</button>
+    </div>
+  } @else if (isLoading) {
+    <p class="admin-orders-message" role="status">Loading orders...</p>
+  } @else if (orders.length === 0) {
+    <section class="admin-orders-message admin-orders-empty">
+      <h2>No orders yet</h2>
+      <p>Customer orders will appear here after checkout.</p>
+    </section>
+  } @else if (filteredOrders.length === 0) {
+    <p class="admin-orders-message">No orders match your search.</p>
+  } @else {
+    <div class="admin-orders-list">
+      @for (order of filteredOrders; track order.orderId) {
+        <article class="admin-order-card">
+          <header class="admin-order-header">
+            <div class="admin-order-id">
+              <span class="admin-order-label">Order</span>
+              <h2>{{ order.orderId }}</h2>
+              <p>{{ order.createdAt | date:'medium' }}</p>
+            </div>
+            <div class="admin-order-total-wrap">
+              <span class="status-badge" [class]="statusClass(order.status)">{{ order.status }}</span>
+              <strong class="admin-order-total">{{ order.total | inr }}</strong>
+            </div>
+          </header>
+
+          <div class="admin-order-details">
+            <p><span>Customer</span><strong>{{ order.customer.name }}</strong></p>
+            <p><span>Email</span><strong>{{ order.customer.email }}</strong></p>
+            <p><span>Phone</span><strong>{{ order.customer.phone }}</strong></p>
+            <p><span>Payment method</span><strong>{{ order.paymentMethod === 'COD' ? 'Cash on Delivery' : 'Online payment' }}</strong></p>
+            <p><span>Payment status</span><strong class="admin-payment-status">{{ order.paymentStatus }}</strong></p>
+            <p><span>Items</span><strong>{{ order.itemCount }}</strong></p>
+          </div>
+
+          <div class="admin-order-actions">
+            <label [for]="'order-status-' + order.orderId">Order status</label>
+            <select [id]="'order-status-' + order.orderId"
+              [value]="statusDrafts[order.orderId] || order.status"
+              (change)="setStatusFromEvent(order.orderId, $event)">
+              @for (status of statuses; track status) {
+                <option [value]="status">{{ status }}</option>
+              }
+            </select>
+            <button type="button" (click)="saveStatus(order)"
+              [disabled]="!statusDrafts[order.orderId] || updatingOrderId !== null">
+              {{ updatingOrderId === order.orderId ? 'Saving...' : 'Save status' }}
+            </button>
+            <button type="button" class="details-toggle" (click)="toggleDetails(order.orderId)"
+              [attr.aria-expanded]="isExpanded(order.orderId)"
+              [attr.aria-controls]="'admin-order-details-' + order.orderId">
+              {{ isExpanded(order.orderId) ? 'Hide details' : 'View details' }}
+            </button>
+          </div>
+
+          @if (isExpanded(order.orderId)) {
+            <section class="admin-order-expanded" [id]="'admin-order-details-' + order.orderId">
+              <div>
+                <h3>Delivery address</h3>
+                <address>
+                  {{ order.customer.name }}<br>
+                  {{ order.customer.address }}<br>
+                  {{ order.customer.city }}, {{ order.customer.pincode }}<br>
+                  {{ order.customer.phone }}
+                </address>
+              </div>
+              <div>
+                <h3>Order items</h3>
+                <ul class="admin-order-items">
+                  @for (item of order.items; track item.productId) {
+                    <li>
+                      <img [src]="item.image" [alt]="item.name" loading="lazy">
+                      <span class="admin-item-description">
+                        {{ item.name }} × {{ item.quantity }}
+                        <small>{{ item.price | inr }} each</small>
+                      </span>
+                      <strong>{{ item.lineTotal | inr }}</strong>
+                    </li>
+                  }
+                </ul>
+              </div>
+            </section>
+          }
+        </article>
+      }
+    </div>
+  }
+</main>

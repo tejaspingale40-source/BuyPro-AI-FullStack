@@ -1,0 +1,125 @@
+<main class="products-page">
+  <header class="products-hero">
+    <div>
+      <p class="products-eyebrow"><i class="bi bi-grid" aria-hidden="true"></i> The BuyPro collection</p>
+      <h1>Find your next <span>everyday favorite.</span></h1>
+      <p>Explore useful finds, considered details, and pieces made to fit into your day.</p>
+    </div>
+  </header>
+
+  <section class="catalog-controls" aria-label="Search and filter products">
+    <div class="catalog-search">
+      <label class="visually-hidden" for="product-search">Search products</label>
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input id="product-search" type="search" [formControl]="searchControl"
+        placeholder="Search products, categories..." autocomplete="off">
+      @if (searchControl.value) {
+        <button type="button" class="clear-search" aria-label="Clear search" (click)="searchControl.setValue('')">
+          <i class="bi bi-x-circle-fill" aria-hidden="true"></i>
+        </button>
+      }
+    </div>
+
+    <div class="filter-row">
+      <label class="filter-control">
+        <span>Category</span>
+        <select (change)="setCategoryFromEvent($event)" aria-label="Filter by category">
+          <option value="all" [selected]="category === 'all'">All categories</option>
+          @for (option of categories; track option) {
+            <option [value]="option" [selected]="category === option">{{ option }}</option>
+          }
+        </select>
+      </label>
+      <fieldset class="price-filter">
+        <legend>Price range</legend>
+        <label>
+          <span class="visually-hidden">Minimum price</span>
+          <span aria-hidden="true">₹</span>
+          <input type="number" min="0" step="1" [value]="minPrice ?? ''"
+            (input)="setPriceFromEvent($event, 'minPrice')" placeholder="Min" aria-label="Minimum price">
+        </label>
+        <span class="price-range-separator" aria-hidden="true">–</span>
+        <label>
+          <span class="visually-hidden">Maximum price</span>
+          <span aria-hidden="true">₹</span>
+          <input type="number" min="0" step="1" [value]="maxPrice ?? ''"
+            (input)="setPriceFromEvent($event, 'maxPrice')" placeholder="Max" aria-label="Maximum price">
+        </label>
+      </fieldset>
+      <label class="filter-control sort-control">
+        <span>Sort by</span>
+        <select [value]="sortOption" (change)="setSortFromEvent($event)" aria-label="Sort products">
+          <option value="newest">Newest</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="popular" disabled>Popular (not available)</option>
+        </select>
+      </label>
+      <button class="clear-filters" type="button" (click)="clearFilters()">Clear filters</button>
+    </div>
+    <p class="sort-note">Popularity and product ratings aren’t included in the catalog data.</p>
+  </section>
+
+  <section class="products-section" aria-labelledby="products-heading">
+    <div class="products-heading-row">
+      <div>
+        <p class="products-eyebrow">Made for everyday</p>
+        <h2 id="products-heading">{{ searchControl.value || category !== 'all' ? 'Your results' : 'Explore all products' }}</h2>
+      </div>
+      <span class="product-count">{{ filteredProducts.length }} {{ filteredProducts.length === 1 ? 'product' : 'products' }}</span>
+    </div>
+
+    @if (isLoading) {
+      <p class="catalog-message" role="status">Loading products from the catalog...</p>
+    } @else if (productsErrorMessage) {
+      <div class="empty-search" role="alert">
+        <h3>Products are unavailable</h3>
+        <p>{{ productsErrorMessage }}</p>
+        <button type="button" class="reset-search" (click)="reloadProducts()">Try again</button>
+      </div>
+    } @else if (visibleProducts.length) {
+      <div class="product-grid">
+        @for (product of visibleProducts; track product.id) {
+          <article class="product-card">
+            <a class="product-image-wrap" [routerLink]="['/products', product.id]" [attr.aria-label]="'View details for ' + product.name">
+              <img class="product-image" [src]="product.image" [alt]="product.name" loading="lazy">
+              <span class="product-category">{{ product.category }}</span>
+            </a>
+            <div class="product-content">
+              <a class="product-name" [routerLink]="['/products', product.id]">{{ product.name }}</a>
+              <p class="product-description">{{ product.description }}</p>
+              <a class="product-details-link" [routerLink]="['/products', product.id]">
+                View details <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+              </a>
+              <div class="product-card-footer">
+                <span class="product-price">{{ product.price | inr }}</span>
+                <button class="add-to-cart" type="button" (click)="addToCart(product)" [disabled]="isAddingToCart"
+                  [attr.aria-label]="'Add ' + product.name + ' to cart'">
+                  <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                  <span>{{ isAddingToCart ? 'Adding...' : 'Add to cart' }}</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+      @if (hasMoreProducts) {
+        <div class="load-more-wrap">
+          <button type="button" class="load-more" (click)="showMoreProducts()">Load more products</button>
+        </div>
+      }
+    } @else if (products.length === 0) {
+      <div class="empty-search">
+        <h3>No products available</h3>
+        <p>Please check back later.</p>
+      </div>
+    } @else {
+      <div class="empty-search">
+        <span class="empty-search-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
+        <h3>No products found</h3>
+        <p>Try changing your search or filters to see more of the collection.</p>
+        <button type="button" class="reset-search" (click)="clearFilters()">Clear filters</button>
+      </div>
+    }
+  </section>
+</main>

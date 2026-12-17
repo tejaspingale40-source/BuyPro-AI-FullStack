@@ -1,0 +1,66 @@
+<main class="product-details-page">
+  <a class="details-back-link" routerLink="/products">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to products
+  </a>
+
+  @if (isLoading) {
+    <p class="details-message" role="status">Loading product details...</p>
+  } @else if (errorMessage) {
+    <section class="details-error" role="alert">
+      <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+      <h1>Product unavailable</h1>
+      <p>{{ errorMessage }}</p>
+      <a routerLink="/products">Browse all products</a>
+    </section>
+  } @else {
+    @if (product; as item) {
+      <section class="product-detail-layout" aria-labelledby="product-name">
+      <div class="detail-image-wrap">
+        <img [src]="item.image" [alt]="item.name">
+        <span>{{ item.category }}</span>
+      </div>
+      <div class="product-detail-copy">
+        <p class="details-eyebrow">A BuyPro find</p>
+        <h1 id="product-name">{{ item.name }}</h1>
+        <p class="detail-price">{{ item.price | inr }}</p>
+        <div class="detail-divider"></div>
+        <h2>About this product</h2>
+        <p class="detail-description">{{ item.description }}</p>
+
+        <div class="detail-purchase-row">
+          <label for="product-quantity">Quantity</label>
+          <input id="product-quantity" type="number" min="1" max="99" step="1"
+            [value]="quantity" (input)="setQuantity($event)" aria-describedby="quantity-limit">
+          <span id="quantity-limit" class="quantity-limit">1–99</span>
+        </div>
+        <button class="detail-add-button" type="button" (click)="addToCart()" [disabled]="isAddingToCart">
+          <i class="bi bi-bag-plus" aria-hidden="true"></i>
+          {{ isAddingToCart ? 'Adding to cart...' : 'Add to cart' }}
+        </button>
+        <p class="detail-payment-note"><i class="bi bi-cash-coin" aria-hidden="true"></i> Cash on Delivery available at checkout</p>
+      </div>
+    </section>
+
+      @if (relatedProducts.length) {
+        <section class="related-products" aria-labelledby="related-products-heading">
+        <div class="related-heading">
+          <div>
+            <p class="details-eyebrow">Keep exploring</p>
+            <h2 id="related-products-heading">More in {{ item.category }}</h2>
+          </div>
+          <a routerLink="/products">View the collection <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="related-grid">
+          @for (related of relatedProducts; track related.id) {
+            <a class="related-card" [routerLink]="['/products', related.id]">
+              <img [src]="related.image" [alt]="related.name" loading="lazy">
+              <span>{{ related.name }}</span>
+              <strong>{{ related.price | inr }}</strong>
+            </a>
+          }
+        </div>
+        </section>
+      }
+    }
+  }
+</main>

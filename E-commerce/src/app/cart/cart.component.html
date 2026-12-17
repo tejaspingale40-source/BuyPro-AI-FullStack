@@ -1,0 +1,86 @@
+<main class="cart-page">
+  <header class="cart-page-heading">
+    <div>
+      <p class="cart-eyebrow">Your BuyPro picks</p>
+      <h1>Your shopping cart</h1>
+      <p class="cart-page-intro">Take a moment to review your finds.</p>
+    </div>
+    <a class="continue-shopping" routerLink="/products">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+      Continue shopping
+    </a>
+  </header>
+
+  @if (errorMessage) {
+    <div class="cart-error" role="alert">
+      <span>{{ errorMessage }}</span>
+      <button type="button" (click)="loadCart()">Try again</button>
+    </div>
+  }
+
+  @if (isLoading) {
+    <p class="cart-loading" role="status">Loading your saved cart...</p>
+  } @else if (cart.items().length > 0) {
+    <div class="cart-layout">
+      <section class="cart-items" aria-label="Products in your cart">
+        @for (item of cart.items(); track item.product.id) {
+          <article class="cart-line-item">
+            <img class="cart-product-image" [src]="item.product.image" [alt]="item.product.name">
+            <div class="cart-product-details">
+              <p class="cart-product-category">{{ item.product.category }}</p>
+              <h2>{{ item.product.name }}</h2>
+              <p class="cart-product-description">{{ item.product.description }}</p>
+              <p class="cart-unit-price">{{ item.product.price | inr }} <span>each</span></p>
+            </div>
+            <div class="cart-line-actions">
+              <div class="quantity-control" [attr.aria-label]="'Quantity for ' + item.product.name">
+                <button type="button" class="quantity-button" (click)="changeQuantity(item, -1)"
+                  [disabled]="isUpdating || item.quantity <= 1" [attr.aria-label]="'Decrease quantity of ' + item.product.name">
+                  <i class="bi bi-dash" aria-hidden="true"></i>
+                </button>
+                <output class="quantity-value" [attr.aria-label]="'Quantity: ' + item.quantity">{{ item.quantity }}</output>
+                <button type="button" class="quantity-button" (click)="changeQuantity(item, 1)"
+                  [disabled]="isUpdating || item.quantity >= 99" [attr.aria-label]="'Increase quantity of ' + item.product.name">
+                  <i class="bi bi-plus" aria-hidden="true"></i>
+                </button>
+              </div>
+              <p class="cart-line-total">{{ item.product.price * item.quantity | inr }}</p>
+              <button type="button" class="remove-item" (click)="removeItem(item.product.id)" [disabled]="isUpdating"
+                [attr.aria-label]="'Remove ' + item.product.name + ' from cart'">
+                <i class="bi bi-trash3" aria-hidden="true"></i>
+                <span>Remove</span>
+              </button>
+            </div>
+          </article>
+        }
+      </section>
+
+      <aside class="cart-summary" aria-labelledby="summary-heading">
+        <h2 id="summary-heading">Order summary</h2>
+        <div class="summary-row">
+          <span>Items in your cart</span>
+          <span>{{ cart.count() }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span>{{ cart.total() | inr }}</span>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-total">
+          <span>Total</span>
+          <span class="cart-grand-total">{{ cart.total() | inr }}</span>
+        </div>
+        <p class="summary-note">Shipping and taxes are not included in this demo.</p>
+        <a class="summary-continue" routerLink="/checkout">Proceed to checkout</a>
+      </aside>
+    </div>
+  } @else if (!errorMessage) {
+    <section class="empty-cart" aria-labelledby="empty-cart-heading">
+      <span class="empty-cart-icon"><i class="bi bi-bag-x" aria-hidden="true"></i></span>
+      <h2 id="empty-cart-heading">Your cart is waiting for something good</h2>
+      <p>Looks like you haven't added anything yet. Explore the collection and find a new favorite.</p>
+      <a class="empty-cart-action" routerLink="/products">Explore products <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </section>
+  }
+
+</main>

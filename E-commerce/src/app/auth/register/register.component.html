@@ -1,0 +1,114 @@
+<main class="auth-page">
+  <section class="auth-shell" aria-label="Create an account">
+    <div class="auth-card register-card">
+      <aside class="auth-aside">
+        <a class="brand-lockup" routerLink="/" aria-label="BuyPro home">
+          <img src="buypro-logo.svg" alt="BuyPro" width="166" height="42">
+        </a>
+        <div class="aside-copy">
+          <p class="eyebrow">Make it yours</p>
+          <h2>A little more you in every visit.</h2>
+          <p>Create an account and make your next shopping trip feel effortless.</p>
+        </div>
+        <p class="aside-note">A good find is just the beginning.</p>
+      </aside>
+
+      <section class="form-panel">
+        <p class="eyebrow">Join BuyPro</p>
+        <h1 class="form-heading">Create your account</h1>
+        <p class="form-subtitle">A few details and you’ll be ready to go.</p>
+
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+          <div class="field-group">
+            <label class="field-label" for="register-name">Full name</label>
+            <div class="input-wrap">
+              <i class="bi bi-person field-icon" aria-hidden="true"></i>
+              <input id="register-name" class="form-control auth-input" [class.is-invalid]="registerForm.controls.fullName.touched && registerForm.controls.fullName.invalid"
+                type="text" formControlName="fullName" placeholder="e.g. Alex Morgan" autocomplete="name" aria-describedby="register-name-error">
+            </div>
+            @if (hasError('fullName', 'required') || hasError('fullName', 'pattern')) {
+              <p class="field-error" id="register-name-error">Please enter your full name.</p>
+            } @else if (hasError('fullName', 'maxlength')) {
+              <p class="field-error" id="register-name-error">Name must be 80 characters or fewer.</p>
+            }
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="register-email">Email address</label>
+            <div class="input-wrap">
+              <i class="bi bi-envelope field-icon" aria-hidden="true"></i>
+              <input id="register-email" class="form-control auth-input" [class.is-invalid]="registerForm.controls.email.touched && registerForm.controls.email.invalid"
+                type="email" formControlName="email" placeholder="you@example.com" autocomplete="email" aria-describedby="register-email-error">
+            </div>
+            @if (hasError('email', 'required')) {
+              <p class="field-error" id="register-email-error">Email address is required.</p>
+            } @else if (hasError('email', 'email')) {
+              <p class="field-error" id="register-email-error">Enter a valid email address.</p>
+            }
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="register-mobile">Mobile number</label>
+            <div class="input-wrap">
+              <i class="bi bi-phone field-icon" aria-hidden="true"></i>
+              <input id="register-mobile" class="form-control auth-input" [class.is-invalid]="registerForm.controls.mobile.touched && registerForm.controls.mobile.invalid"
+                type="tel" formControlName="mobile" placeholder="+14155552671" autocomplete="tel" inputmode="tel" aria-describedby="register-mobile-error">
+            </div>
+            @if (hasError('mobile', 'required')) {
+              <p class="field-error" id="register-mobile-error">Mobile number is required.</p>
+            } @else if (hasError('mobile', 'pattern')) {
+              <p class="field-error" id="register-mobile-error">Use 10–15 digits, optionally prefixed with + and country code.</p>
+            }
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="register-password">Password</label>
+            <div class="input-wrap">
+              <i class="bi bi-lock field-icon" aria-hidden="true"></i>
+              <input id="register-password" class="form-control auth-input password-input" [class.is-invalid]="registerForm.controls.password.touched && registerForm.controls.password.invalid"
+                [type]="passwordVisible ? 'text' : 'password'" formControlName="password" placeholder="Create a strong password" autocomplete="new-password" aria-describedby="register-password-error">
+              <button class="visibility-toggle" type="button" (click)="togglePasswordVisibility('password')" [attr.aria-label]="passwordVisible ? 'Hide password' : 'Show password'" [attr.aria-pressed]="passwordVisible">
+                <i class="bi" [class.bi-eye]="!passwordVisible" [class.bi-eye-slash]="passwordVisible" aria-hidden="true"></i>
+              </button>
+            </div>
+            <p class="password-hint">At least 8 characters, including uppercase, lowercase, a number, and a symbol.</p>
+            @if (hasError('password', 'required')) {
+              <p class="field-error" id="register-password-error">Password is required.</p>
+            } @else if (hasError('password', 'pattern')) {
+              <p class="field-error" id="register-password-error">Choose a password that meets all the strength requirements.</p>
+            }
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="register-confirm-password">Confirm password</label>
+            <div class="input-wrap">
+              <i class="bi bi-shield-lock field-icon" aria-hidden="true"></i>
+              <input id="register-confirm-password" class="form-control auth-input password-input"
+                [class.is-invalid]="registerForm.controls.confirmPassword.touched && (registerForm.controls.confirmPassword.invalid || passwordMismatch)"
+                [type]="confirmPasswordVisible ? 'text' : 'password'" formControlName="confirmPassword" placeholder="Re-enter your password" autocomplete="new-password" aria-describedby="register-confirm-error">
+              <button class="visibility-toggle" type="button" (click)="togglePasswordVisibility('confirmPassword')" [attr.aria-label]="confirmPasswordVisible ? 'Hide confirm password' : 'Show confirm password'" [attr.aria-pressed]="confirmPasswordVisible">
+                <i class="bi" [class.bi-eye]="!confirmPasswordVisible" [class.bi-eye-slash]="confirmPasswordVisible" aria-hidden="true"></i>
+              </button>
+            </div>
+            @if (hasError('confirmPassword', 'required')) {
+              <p class="field-error" id="register-confirm-error">Please confirm your password.</p>
+            } @else if (passwordMismatch) {
+              <p class="field-error" id="register-confirm-error">Passwords do not match.</p>
+            }
+          </div>
+
+          <button class="primary-action" type="submit" [disabled]="isSubmitting">
+            @if (isSubmitting) {
+              Creating account...
+            } @else {
+              Create account <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            }
+          </button>
+        </form>
+
+        <p class="form-footer">Already have an account? <a class="text-link" routerLink="/login">Sign in</a></p>
+        <p class="security-note"><i class="bi bi-shield-check" aria-hidden="true"></i> Passwords are hashed by the BuyPro API</p>
+      </section>
+    </div>
+  </section>
+</main>

@@ -1,0 +1,195 @@
+<main class="checkout-page">
+  <header class="checkout-heading">
+    <div>
+      <p class="checkout-eyebrow">Almost yours</p>
+      <h1>Checkout</h1>
+      <p class="checkout-intro">Add your delivery details and review your order.</p>
+    </div>
+    <a class="checkout-back-link" routerLink="/cart">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+      Back to cart
+    </a>
+  </header>
+
+  @if (orderId) {
+    <section class="order-confirmation" aria-labelledby="order-confirmation-heading" role="status">
+      <span class="confirmation-icon"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
+      <p class="checkout-eyebrow">Order confirmed</p>
+      <h2 id="order-confirmation-heading">Thank you for your order!</h2>
+      <p class="confirmation-copy">Your order has been saved. Your confirmation number is:</p>
+      <code class="order-id">{{ orderId }}</code>
+      <div class="confirmation-summary">
+        <span>{{ confirmedItemCount }} {{ confirmedItemCount === 1 ? 'item' : 'items' }}</span>
+        <strong>{{ confirmedTotal | inr }}</strong>
+      </div>
+      <p class="confirmation-payment">
+        Payment: <strong>{{ confirmedPaymentMethod === 'COD' ? 'Cash on Delivery' : 'Online payment' }}</strong>
+        <span class="payment-status">{{ confirmedPaymentStatus }}</span>
+      </p>
+      <a class="checkout-primary-link" routerLink="/products">Continue shopping</a>
+    </section>
+  } @else if (isLoadingCart) {
+    <section class="checkout-empty" role="status">
+      <span class="checkout-spinner checkout-loading-spinner" aria-hidden="true"></span>
+      <h2>Loading your saved cart...</h2>
+    </section>
+  } @else if (errorMessage && cart.items().length === 0) {
+    <section class="checkout-empty" role="alert">
+      <h2>We couldn’t load your cart</h2>
+      <p>{{ errorMessage }}</p>
+      <button class="checkout-primary-link" type="button" (click)="loadCart()">Try again</button>
+    </section>
+  } @else if (cart.items().length === 0) {
+    <section class="checkout-empty" aria-labelledby="checkout-empty-heading">
+      <span class="checkout-empty-icon"><i class="bi bi-bag-x" aria-hidden="true"></i></span>
+      <h2 id="checkout-empty-heading">Your cart is empty</h2>
+      <p>Add a product to your cart before heading to checkout.</p>
+      <a class="checkout-primary-link" routerLink="/products">Explore products</a>
+    </section>
+  } @else {
+    @if (errorMessage) {
+      <div class="checkout-alert" role="alert">
+        <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+
+    <div class="checkout-layout">
+      <section class="customer-panel" aria-labelledby="customer-heading">
+        <div class="panel-heading">
+          <span class="panel-step">1</span>
+          <div>
+            <h2 id="customer-heading">Customer details</h2>
+            <p>Where should we send your order?</p>
+          </div>
+        </div>
+
+        <form class="checkout-form" [formGroup]="checkoutForm" (ngSubmit)="placeOrder()" novalidate>
+          <div class="checkout-field">
+            <label for="customer-name">Full name</label>
+            <input id="customer-name" class="form-control checkout-input"
+              [class.is-invalid]="checkoutForm.controls.name.touched && checkoutForm.controls.name.invalid"
+              type="text" formControlName="name" placeholder="Alex Morgan" autocomplete="name" aria-describedby="customer-name-error">
+            @if (hasError('name', 'required') || hasError('name', 'pattern')) {
+              <p class="checkout-field-error" id="customer-name-error">Name is required.</p>
+            } @else if (hasError('name', 'maxlength')) {
+              <p class="checkout-field-error" id="customer-name-error">Name must be 80 characters or fewer.</p>
+            }
+          </div>
+
+          <div class="checkout-field">
+            <label for="customer-email">Email address</label>
+            <input id="customer-email" class="form-control checkout-input"
+              [class.is-invalid]="checkoutForm.controls.email.touched && checkoutForm.controls.email.invalid"
+              type="email" formControlName="email" placeholder="alex@example.com" autocomplete="email" aria-describedby="customer-email-error">
+            @if (hasError('email', 'required')) {
+              <p class="checkout-field-error" id="customer-email-error">Email is required.</p>
+            } @else if (hasError('email', 'email')) {
+              <p class="checkout-field-error" id="customer-email-error">Enter a valid email address.</p>
+            }
+          </div>
+
+          <div class="checkout-field">
+            <label for="customer-phone">Phone number</label>
+            <input id="customer-phone" class="form-control checkout-input"
+              [class.is-invalid]="checkoutForm.controls.phone.touched && checkoutForm.controls.phone.invalid"
+              type="tel" formControlName="phone" placeholder="+1 (415) 555-2671" autocomplete="tel" inputmode="tel" aria-describedby="customer-phone-error">
+            @if (hasError('phone', 'required')) {
+              <p class="checkout-field-error" id="customer-phone-error">Phone number is required.</p>
+            } @else if (hasError('phone', 'pattern')) {
+              <p class="checkout-field-error" id="customer-phone-error">Enter a phone number with 7–15 digits.</p>
+            }
+          </div>
+
+          <div class="checkout-field checkout-field-wide">
+            <label for="customer-address">Street address</label>
+            <textarea id="customer-address" class="form-control checkout-input checkout-address"
+              [class.is-invalid]="checkoutForm.controls.address.touched && checkoutForm.controls.address.invalid"
+              formControlName="address" placeholder="Street address and house number" autocomplete="street-address"
+              rows="2" aria-describedby="customer-address-error"></textarea>
+            @if (hasError('address', 'required') || hasError('address', 'pattern')) {
+              <p class="checkout-field-error" id="customer-address-error">Address is required.</p>
+            } @else if (hasError('address', 'maxlength')) {
+              <p class="checkout-field-error" id="customer-address-error">Address must be 200 characters or fewer.</p>
+            }
+          </div>
+
+          <div class="checkout-field">
+            <label for="customer-city">City</label>
+            <input id="customer-city" class="form-control checkout-input"
+              [class.is-invalid]="checkoutForm.controls.city.touched && checkoutForm.controls.city.invalid"
+              type="text" formControlName="city" placeholder="Your city" autocomplete="address-level2" aria-describedby="customer-city-error">
+            @if (hasError('city', 'required') || hasError('city', 'pattern')) {
+              <p class="checkout-field-error" id="customer-city-error">City is required.</p>
+            } @else if (hasError('city', 'maxlength')) {
+              <p class="checkout-field-error" id="customer-city-error">City must be 80 characters or fewer.</p>
+            }
+          </div>
+
+          <div class="checkout-field">
+            <label for="customer-pincode">Pincode / ZIP code</label>
+            <input id="customer-pincode" class="form-control checkout-input"
+              [class.is-invalid]="checkoutForm.controls.pincode.touched && checkoutForm.controls.pincode.invalid"
+              type="text" formControlName="pincode" placeholder="e.g. 12345" autocomplete="postal-code"
+              inputmode="text" aria-describedby="customer-pincode-error">
+            @if (hasError('pincode', 'required')) {
+              <p class="checkout-field-error" id="customer-pincode-error">Pincode is required.</p>
+            } @else if (hasError('pincode', 'pattern')) {
+              <p class="checkout-field-error" id="customer-pincode-error">Enter a valid 3–10 character pincode.</p>
+            }
+          </div>
+
+          <fieldset class="payment-method-field">
+            <legend>Payment method</legend>
+            <label class="payment-method-option">
+              <input type="radio" formControlName="paymentMethod" value="ONLINE">
+              <span><strong>Online payment</strong><small>Continue with the existing demo checkout.</small></span>
+            </label>
+            <label class="payment-method-option">
+              <input type="radio" formControlName="paymentMethod" value="COD">
+              <span><strong>Cash on Delivery</strong><small>Pay when your order arrives.</small></span>
+            </label>
+          </fieldset>
+
+          <button class="checkout-confirm-button" type="submit" [disabled]="isSubmitting">
+            @if (isSubmitting) {
+              <span class="checkout-spinner" aria-hidden="true"></span>
+              Saving order...
+            } @else {
+              Confirm order <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            }
+          </button>
+          <p class="checkout-demo-note"><i class="bi bi-shield-check" aria-hidden="true"></i> Demo checkout — no payment is collected.</p>
+        </form>
+      </section>
+
+      <aside class="checkout-summary" aria-labelledby="checkout-summary-heading">
+        <div class="summary-title-row">
+          <h2 id="checkout-summary-heading">Order summary</h2>
+          <span>{{ cart.count() }} {{ cart.count() === 1 ? 'item' : 'items' }}</span>
+        </div>
+        <div class="checkout-summary-items">
+          @for (item of cart.items(); track item.product.id) {
+            <div class="checkout-summary-item">
+              <div class="checkout-summary-image-wrap">
+                <img [src]="item.product.image" [alt]="item.product.name">
+                <span>{{ item.quantity }}</span>
+              </div>
+              <div class="checkout-summary-product">
+                <h3>{{ item.product.name }}</h3>
+                <p>{{ item.product.price | inr }} each</p>
+              </div>
+              <strong>{{ item.product.price * item.quantity | inr }}</strong>
+            </div>
+          }
+        </div>
+        <div class="checkout-summary-total">
+          <span>Total</span>
+          <strong>{{ cart.total() | inr }}</strong>
+        </div>
+        <p class="checkout-summary-footnote">Shipping and taxes are not included in this demo.</p>
+      </aside>
+    </div>
+  }
+
+</main>

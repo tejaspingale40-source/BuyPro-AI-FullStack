@@ -1,0 +1,123 @@
+<main class="orders-page">
+  <header class="orders-heading">
+    <div>
+      <p class="orders-eyebrow">Your BuyPro account</p>
+      <h1>Your orders</h1>
+      <p>Track deliveries and review your purchases.</p>
+    </div>
+    <a class="orders-back-link" routerLink="/products">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i> Continue shopping
+    </a>
+  </header>
+
+  @if (isLoading) {
+    <p class="orders-message" role="status">Loading your orders...</p>
+  } @else if (errorMessage) {
+    <div class="orders-error" role="alert">
+      <p>{{ errorMessage }}</p>
+      <button type="button" (click)="loadOrders()">Try again</button>
+    </div>
+  } @else if (orders.length === 0) {
+    <section class="orders-empty">
+      <span class="orders-empty-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+      <h2>No orders yet</h2>
+      <p>Your purchases will appear here after you place an order.</p>
+      <a routerLink="/products">Explore products <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </section>
+  } @else {
+    <section class="orders-list" aria-label="Your order history">
+      @for (order of orders; track order.orderId) {
+        <article class="order-card">
+          <header class="order-card-heading">
+            <div class="order-heading-main">
+              <span class="order-label">Order ID</span>
+              <h2>{{ order.orderId }}</h2>
+              <time [attr.datetime]="order.createdAt">{{ order.createdAt | date:'medium' }}</time>
+            </div>
+            <div class="order-heading-total">
+              <span class="status-badge" [class]="statusClass(order.status)">{{ order.status }}</span>
+              <strong>{{ order.total | inr }}</strong>
+            </div>
+          </header>
+
+          <div class="order-item-preview">
+            @for (item of order.items; track item.productId) {
+              <div class="order-item-preview-line">
+                <img [src]="item.image" [alt]="item.name" loading="lazy">
+                <span>{{ item.name }} <small>× {{ item.quantity }}</small></span>
+                <strong>{{ item.lineTotal | inr }}</strong>
+              </div>
+            }
+          </div>
+
+          <div class="order-card-footer">
+            <span class="payment-summary">
+              {{ order.paymentMethod === 'COD' ? 'Cash on Delivery' : 'Online payment' }}
+              · Payment {{ order.paymentStatus }}
+            </span>
+            <button type="button" class="details-toggle" (click)="toggleDetails(order.orderId)"
+              [attr.aria-expanded]="isExpanded(order.orderId)"
+              [attr.aria-controls]="'order-details-' + order.orderId">
+              {{ isExpanded(order.orderId) ? 'Hide details' : 'View details' }}
+              <i class="bi" [class.bi-chevron-up]="isExpanded(order.orderId)"
+                [class.bi-chevron-down]="!isExpanded(order.orderId)" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          @if (isExpanded(order.orderId)) {
+            <section class="order-details" [id]="'order-details-' + order.orderId"
+              [attr.aria-label]="'Details for order ' + order.orderId">
+              <div class="details-grid">
+                <div>
+                  <h3>Delivery address</h3>
+                  <address>
+                    {{ order.customer.name }}<br>
+                    {{ order.customer.address }}<br>
+                    {{ order.customer.city }}, {{ order.customer.pincode }}<br>
+                    {{ order.customer.phone }}
+                  </address>
+                </div>
+                <div>
+                  <h3>Payment</h3>
+                  <p>{{ order.paymentMethod === 'COD' ? 'Cash on Delivery' : 'Online payment' }}</p>
+                  <p>Payment status: <strong>{{ order.paymentStatus }}</strong></p>
+                  <p>Order total: <strong>{{ order.total | inr }}</strong></p>
+                </div>
+              </div>
+
+              <div class="order-breakdown">
+                <h3>Price breakdown</h3>
+                <ul>
+                  @for (item of order.items; track item.productId) {
+                    <li>
+                      <span>{{ item.name }} — {{ item.price | inr }} × {{ item.quantity }}</span>
+                      <strong>{{ item.lineTotal | inr }}</strong>
+                    </li>
+                  }
+                </ul>
+              </div>
+
+              <div class="tracking">
+                <h3>Order tracking</h3>
+                @if (order.status === 'Cancelled') {
+                  <p class="tracking-cancelled"><i class="bi bi-x-circle-fill" aria-hidden="true"></i> This order was cancelled.</p>
+                } @else {
+                  <ol class="tracking-timeline" [attr.aria-label]="'Current status: ' + order.status">
+                    @for (status of statuses.slice(0, 5); track status) {
+                      <li [class.completed]="isComplete(order, status)"
+                        [class.current]="isCurrent(order, status)">
+                        <span class="tracking-dot" aria-hidden="true"></span>
+                        <span>{{ status }}</span>
+                      </li>
+                    }
+                  </ol>
+                }
+                <span class="status-badge" [class]="statusClass(order.status)">{{ order.status }}</span>
+              </div>
+            </section>
+          }
+        </article>
+      }
+    </section>
+  }
+</main>

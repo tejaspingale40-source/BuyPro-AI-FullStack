@@ -1,0 +1,112 @@
+<main class="home-page">
+  <section class="home-hero" aria-labelledby="home-heading">
+    <div class="home-hero-copy">
+      <p class="home-eyebrow"><i class="bi bi-stars" aria-hidden="true"></i> Thoughtful finds, everyday</p>
+      <h1 id="home-heading">A better kind of <span>everyday shopping.</span></h1>
+      <p class="home-intro">Discover useful, well-loved essentials for the little moments that make a day.</p>
+      <div class="home-hero-actions">
+        <a class="home-primary-action" routerLink="/products">Shop the collection <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+        <a class="home-secondary-action" href="#featured-categories">Explore categories</a>
+      </div>
+      <div class="home-proof-points">
+        <span><i class="bi bi-bag-check" aria-hidden="true"></i> Curated everyday finds</span>
+        <span><i class="bi bi-cash-coin" aria-hidden="true"></i> Cash on Delivery available</span>
+      </div>
+    </div>
+    <div class="home-hero-visual">
+      @if (heroProduct; as product) {
+        <img [src]="product.image" [alt]="product.name" fetchpriority="high">
+        <div class="hero-product-note">
+          <span>Explore a favorite</span>
+          <strong>{{ product.name }}</strong>
+          <span>{{ product.price | inr }}</span>
+        </div>
+      } @else if (isLoading) {
+        <div class="hero-image-placeholder" role="status">Finding something lovely...</div>
+      } @else {
+        <div class="hero-image-placeholder">
+          <i class="bi bi-bag-heart" aria-hidden="true"></i>
+          <span>Your next favorite is waiting</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="home-category-section" id="featured-categories" aria-labelledby="categories-heading">
+    <div class="home-section-heading">
+      <div>
+        <p class="home-eyebrow">Find your corner</p>
+        <h2 id="categories-heading">Shop by category</h2>
+      </div>
+      <a routerLink="/products">View all products <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    @if (isLoading) {
+      <p class="home-message" role="status">Loading categories...</p>
+    } @else if (errorMessage) {
+      <div class="home-message home-error" role="alert">
+        <span>{{ errorMessage }}</span>
+        <button type="button" (click)="loadProducts()">Try again</button>
+      </div>
+    } @else if (categories.length) {
+      <div class="home-category-grid">
+        @for (category of categories; track category) {
+          <a class="home-category-card" routerLink="/products" [queryParams]="{ category }">
+            <span class="home-category-icon"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></span>
+            <span>{{ category }}</span>
+            <i class="bi bi-arrow-up-right home-category-arrow" aria-hidden="true"></i>
+          </a>
+        }
+      </div>
+    } @else {
+      <p class="home-message">Categories will appear here when products are available.</p>
+    }
+  </section>
+
+  <section class="home-featured-section" id="featured-products" aria-labelledby="featured-heading">
+    <div class="home-section-heading">
+      <div>
+        <p class="home-eyebrow">The BuyPro edit</p>
+        <h2 id="featured-heading">A few things to love</h2>
+      </div>
+      <a routerLink="/products">Discover the full collection <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    @if (isLoading) {
+      <p class="home-message" role="status">Loading products...</p>
+    } @else if (errorMessage) {
+      <p class="home-message">Products are temporarily unavailable.</p>
+    } @else if (featuredProducts.length) {
+      <div class="home-product-grid">
+        @for (product of featuredProducts; track product.id) {
+          <article class="home-product-card">
+            <a class="home-product-image" [routerLink]="['/products', product.id]" [attr.aria-label]="'View ' + product.name">
+              <img [src]="product.image" [alt]="product.name" loading="lazy">
+              <span>{{ product.category }}</span>
+            </a>
+            <div class="home-product-info">
+              <a class="home-product-name" [routerLink]="['/products', product.id]">{{ product.name }}</a>
+              <p>{{ product.description }}</p>
+              <div class="home-product-bottom">
+                <strong>{{ product.price | inr }}</strong>
+                <button type="button" (click)="addToCart(product)" [disabled]="addingProductId !== null"
+                  [attr.aria-label]="'Add ' + product.name + ' to cart'">
+                  @if (addingProductId === product.id) { Adding... } @else { Add to cart }
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="home-message">New finds will be added to the collection soon.</p>
+    }
+  </section>
+
+  <section class="home-promo" aria-labelledby="promo-heading">
+    <div>
+      <p class="home-eyebrow">A little inspiration</p>
+      <h2 id="promo-heading">Find the useful things that feel a little special.</h2>
+      <p>Browse the complete BuyPro collection and discover your next everyday favorite.</p>
+    </div>
+    <a class="home-promo-action" routerLink="/products">Explore all products <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+  </section>
+</main>
